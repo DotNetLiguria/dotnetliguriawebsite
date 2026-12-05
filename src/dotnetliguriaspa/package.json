@@ -19,7 +19,7 @@
     "react-is": "19.3.0",
     "react-json-tree": "0.20.0",
     "react-markdown": "10.1.0",
-    "react-router-dom": "7.18.4",
+    "react-router-dom": "7.18.7",
     "recharts": "3.10.1",
     "zustand": "5.0.15"
   },
