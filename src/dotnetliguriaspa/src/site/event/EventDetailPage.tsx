@@ -35,6 +35,9 @@ const fileUrl = (file: SiteFile) => {
   return contentUrl(path);
 };
 
+/** Uploads are stored as a GUID without dashes plus the extension. */
+const isGeneratedName = (fileName: string) => /^[0-9a-f]{32}\.\w+$/i.test(fileName);
+
 const extension = (file: SiteFile) => (file.fileName ?? file.fullPath ?? '').split('.').pop()?.toUpperCase() ?? '';
 
 function SectionHeading({ id, children }: { id: string; children: React.ReactNode }) {
@@ -233,7 +236,8 @@ export default function EventDetailPage() {
                   const label = clean(file.title) || clean(file.fileName);
                   const kind = extension(file) || 'FILE';
                   // The original file name helps to recognise a download; shown only when it adds something.
-                  const fileName = clean(file.fileName) !== label ? clean(file.fileName) : '';
+                  const storedName = clean(file.fileName);
+                  const fileName = storedName !== label && !isGeneratedName(storedName) ? storedName : '';
                   return (
                     <li key={file.workshopFileId}>
                       <ExternalLink

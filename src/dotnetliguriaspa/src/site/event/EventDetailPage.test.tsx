@@ -104,6 +104,22 @@ describe('<EventDetailPage />', () => {
     expect(screen.queryByRole('region', { name: 'Note per chi partecipa' })).not.toBeInTheDocument();
   });
 
+  test('does not show the generated file name of an uploaded material', async () => {
+    const path = '/api/WorkshopFile/Download/3f2a9c51-7be0-4d18-a6c4-90e1b27d5f83';
+    mockApi({
+      [`/Workshop/Get/${ID}`]: workshop({
+        materials: [{ workshopFileId: '3f2a9c51-7be0-4d18-a6c4-90e1b27d5f83', title: 'Slide Blazor', fileName: '3f2a9c517be04d18a6c490e1b27d5f83.pdf', fullPath: path }],
+      }),
+      '/Speaker/Get': [],
+    });
+    renderAt();
+
+    const material = within(await screen.findByRole('region', { name: 'Materiali' })).getByRole('link');
+    expect(material).toHaveAccessibleName('Slide Blazor, PDF (si apre in una nuova scheda)');
+    expect(material).toHaveTextContent(/^PDF\s*Slide Blazor$/);
+    expect(material.getAttribute('href')).toMatch(new RegExp(`${path}$`));
+  });
+
   test('shows the agenda with speaker photos and biographies, attendee notes, seat booking and the venue map', async () => {
     const user = userEvent.setup({ delay: null, pointerEventsCheck: 0 });
     mockApi({
